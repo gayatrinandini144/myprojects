@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Colorful Reminder App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2, #ff6a88);
+            background-size: 400% 400%;
+            animation: gradientBG 8s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            width: 400px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            text-align: center;
+            color: #764ba2;
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 5px 0;
+            width: 100%;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input {
+            background: #f2f2f2;
+        }
+
+        button {
+            background: linear-gradient(45deg, #ff6a88, #ff99ac);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+
+        .reminder {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .deleteBtn {
+            background: white;
+            color: red;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🌈 Reminder App</h2>
+    <input type="text" id="reminderText" placeholder="Enter reminder...">
+    <input type="datetime-local" id="reminderTime">
+    <button onclick="addReminder()">Add Reminder</button>
+    <div id="reminderList"></div>
+</div>
+
+<script>
+    let reminders = JSON.parse(localStorage.getItem("reminders")) || [];
+
+    const colors = [
+        "linear-gradient(45deg, #ff9a9e, #fad0c4)",
+        "linear-gradient(45deg, #a18cd1, #fbc2eb)",
+        "linear-gradient(45deg, #fad0c4, #ffd1ff)",
+        "linear-gradient(45deg, #ffecd2, #fcb69f)",
+        "linear-gradient(45deg, #89f7fe, #66a6ff)",
+        "linear-gradient(45deg, #fddb92, #d1fdff)"
+    ];
+
+    function displayReminders() {
+        const list = document.getElementById("reminderList");
+        list.innerHTML = "";
+        reminders.forEach((reminder, index) => {
+            const div = document.createElement("div");
+            div.className = "reminder";
+            div.style.background = colors[Math.floor(Math.random() * colors.length)];
+            div.innerHTML = `
+                <div>
+                    <strong>${reminder.text}</strong><br>
+                    <small>${reminder.time}</small>
+                </div>
+                <button class="deleteBtn" onclick="deleteReminder(${index})">X</button>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    function addReminder() {
+        const text = document.getElementById("reminderText").value;
+        const time = document.getElementById("reminderTime").value;
+
+        if (text === "" || time === "") {
+            alert("Please enter reminder and time!");
+            return;
+        }
+
+        reminders.push({ text, time });
+        localStorage.setItem("reminders", JSON.stringify(reminders));
+        displayReminders();
+
+        document.getElementById("reminderText").value = "";
+        document.getElementById("reminderTime").value = "";
+    }
+
+    function deleteReminder(index) {
+        reminders.splice(index, 1);
+        localStorage.setItem("reminders", JSON.stringify(reminders));
+        displayReminders();
+    }
+
+    displayReminders();
+</script>
+
+</body>
+</html>

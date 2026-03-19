@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Digital Clock</title>
+  <style>
+    body {
+  background-color: #171f19;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.clock-container {
+  background: #565555;
+  padding: 30px 60px;
+  border-radius: 20px;
+  box-shadow: 0 0 20px rgb(55, 226, 8);
+}
+
+#clock {
+  color: rgb(25, 243, 79);
+  font-size: 3rem;
+  letter-spacing: 2px;
+}
+  </style>
+</head>
+<body>
+  <div class="clock-container">
+    <h1 id="clock">00:00:00</h1>
+  </div>
+  <script>
+    function updateClock() {
+  const now = new Date();
+
+  let hours = now.getHours().toString().padStart(2, '0');
+  let minutes = now.getMinutes().toString().padStart(2, '0');
+  let seconds = now.getSeconds().toString().padStart(2, '0');
+
+  document.getElementById('clock').innerText = `${hours}:${minutes}:${seconds}`;
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+  </script>
+</body>
+</html>

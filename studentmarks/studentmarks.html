@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student CGPA System</title>
+<style>
+body { font-family: Arial; background: #f0f4c3; padding: 20px; }
+.box { background: #ffffff; padding: 20px; max-width: 900px; margin: auto; border-radius: 12px; box-shadow: 0 0 15px rgba(0,0,0,0.2);}
+input, select, button { padding: 8px; margin: 5px; width: 95%; border-radius:5px; border:1px solid #ccc; }
+button { background: #43a047; color: white; border: none; cursor: pointer; transition: 0.3s; }
+button:hover { background: #2e7d32; }
+button.delete { background: #e53935; }
+button.delete:hover { background: #b71c1c; }
+.sem { border: 2px solid #8bc34a; padding: 15px; margin-top: 15px; border-radius:10px; background:#f1f8e9;}
+table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+th, td { border: 1px solid #555; padding: 8px; text-align: center; }
+th { background-color: #8bc34a; color: white; }
+tr:nth-child(even) { background-color: #f9fbe7; }
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2 style="color:#33691e;">Student CGPA Management</h2>
+
+<input id="name" placeholder="Student Name">
+<input id="roll" placeholder="Roll Number">
+<select id="year">
+<option value="">Select Year</option>
+<option value="1">1st Year</option>
+<option value="2">2nd Year</option>
+<option value="3">3rd Year</option>
+<option value="4">4th Year</option>
+</select>
+<input id="numSem" type="number" min="1" placeholder="Number of semesters">
+<button onclick="createSemesters()">Proceed</button>
+
+<div id="semesters"></div>
+<button onclick="saveStudent()">Save Student</button>
+
+<h3 style="color:#33691e;">Student List</h3>
+<table>
+<thead>
+<tr><th>Name</th><th>Roll</th><th>Year</th><th>CGPA</th><th>Actions</th></tr>
+</thead>
+<tbody id="list"></tbody>
+</table>
+</div>
+
+<script>
+let students = [];
+
+// Create input fields for each semester
+function createSemesters() {
+    const numSem = parseInt(document.getElementById("numSem").value);
+    const div = document.getElementById("semesters");
+    div.innerHTML = "";
+
+    if(!numSem || numSem <= 0){
+        alert("Enter number of semesters");
+        return;
+    }
+
+    for(let i=1; i<=numSem; i++){
+        const semDiv = document.createElement("div");
+        semDiv.className = "sem";
+        semDiv.innerHTML = `<b>Semester ${i}</b> - SGPA: <input type="number" step="0.01" class="semSGPA" placeholder="Enter SGPA">
+                            Status: <select class="semStatus"><option>PASS</option><option>FAIL</option></select>`;
+        div.appendChild(semDiv);
+    }
+}
+
+// Save student and calculate CGPA
+function saveStudent() {
+    const nameVal = document.getElementById("name").value.trim();
+    const rollVal = document.getElementById("roll").value.trim();
+    const yearVal = document.getElementById("year").value;
+
+    if(!nameVal || !rollVal || !yearVal){ alert("Fill student details"); return; }
+
+    const semDivs = document.querySelectorAll(".sem");
+    if(semDivs.length===0){ alert("Click Proceed first"); return; }
+
+    let cgpaTotal = 0;
+    let semCount = 0;
+    let failFlag = false;
+
+    semDivs.forEach(sem=>{
+        const sgpaVal = parseFloat(sem.querySelector(".semSGPA").value);
+        const status = sem.querySelector(".semStatus").value;
+
+        if(status === "FAIL") failFlag = true;
+
+        if(!isNaN(sgpaVal)) {
+            cgpaTotal += sgpaVal;
+            semCount++;
+        }
+    });
+
+    const cgpa = failFlag ? "FAIL" : (cgpaTotal / semCount).toFixed(2);
+
+    students.push({name: nameVal, roll: rollVal, year: yearVal, cgpa});
+    renderStudents();
+}
+
+// Render students with delete
+function renderStudents() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+    students.forEach((s,i)=>{
+        list.innerHTML += `<tr>
+            <td>${s.name}</td>
+            <td>${s.roll}</td>
+            <td>${s.year}</td>
+            <td>${s.cgpa}</td>
+            <td><button class="delete" onclick="deleteStudent(${i})">Delete</button></td>
+        </tr>`;
+    });
+}
+
+// Delete student
+function deleteStudent(index){
+    if(confirm("Delete this student?")){
+        students.splice(index,1);
+        renderStudents();
+    }
+}
+</script>
+
+</body>
+</html>

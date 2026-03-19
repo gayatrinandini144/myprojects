@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Attendance Calculator</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    width: 320px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+label {
+    display: block;
+    text-align: left;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    margin-top: 20px;
+    padding: 10px;
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    background: #667eea;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #5a67d8;
+}
+
+.result {
+    margin-top: 20px;
+    font-size: 16px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>📊 Attendance Calculator</h2>
+
+    <label>Total Classes</label>
+    <input type="number" id="total" placeholder="Enter total classes">
+
+    <label>Classes Attended</label>
+    <input type="number" id="attended" placeholder="Enter attended classes">
+
+    <button onclick="calculateAttendance()">Calculate</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+function calculateAttendance() {
+    let total = document.getElementById("total").value;
+    let attended = document.getElementById("attended").value;
+    let result = document.getElementById("result");
+
+    if (total === "" || attended === "" || total <= 0 || attended < 0) {
+        result.style.color = "red";
+        result.innerHTML = "❌ Please enter valid numbers";
+        return;
+    }
+
+    if (parseInt(attended) > parseInt(total)) {
+        result.style.color = "red";
+        result.innerHTML = "❌ Attended classes cannot exceed total classes";
+        return;
+    }
+
+    let percentage = (attended / total) * 100;
+    percentage = percentage.toFixed(2);
+
+    if (percentage >= 75) {
+        result.style.color = "green";
+        result.innerHTML = `✅ Attendance: ${percentage}%<br>Eligible`;
+    } else {
+        result.style.color = "red";
+        result.innerHTML = `⚠️ Attendance: ${percentage}%<br>Not Eligible`;
+    }
+}
+</script>
+
+</body>
+</html>

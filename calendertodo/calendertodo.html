@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Calendar To-Do</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI,sans-serif;
+    background:linear-gradient(135deg,#db13c4,#0ffd42);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* ---------- LOGIN ---------- */
+#loginBox{
+    background:white;
+    padding:25px;
+    width:320px;
+    border-radius:12px;
+    text-align:center;
+}
+
+#loginBox input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+}
+
+#loginBox button{
+    width:100%;
+    padding:10px;
+    background:#667eea;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+/* ---------- APP ---------- */
+#app{
+    display:none;
+    background:white;
+    width:350px;
+    border-radius:15px;
+    padding:20px;
+}
+
+/* ---------- CALENDAR HEADER ---------- */
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+}
+
+.header button{
+    padding:4px 8px;
+    font-size:14px;
+    border:none;
+    background:#667eea;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.weekdays, .days{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:6px;
+    text-align:center;
+}
+
+.weekdays{
+    font-weight:bold;
+}
+
+.day{
+    padding:10px;
+    background:#f1f1f1;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.day.active{
+    background:#ffdd75;
+}
+
+.day.hasEvent{
+    background:#b9c6ff;
+}
+
+/* ---------- EVENTS ---------- */
+input[type=text]{
+    width:100%;
+    padding:8px;
+    margin:10px 0;
+}
+
+button.add{
+    width:100%;
+    padding:10px;
+    background:#667eea;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+ul{
+    list-style:none;
+    padding:0;
+}
+
+li{
+    background:#f5f5f5;
+    margin:6px 0;
+    padding:8px;
+    border-radius:6px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+/* ---------- CHECKBOX LEFT ---------- */
+.today-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.today-item input{
+    width:16px;
+    height:16px;
+}
+
+small{
+    color:#555;
+}
+
+/* ---------- LOGOUT ---------- */
+.logout{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    background:#ff6b6b;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+    <h2>Login</h2>
+    <input id="user" placeholder="Username">
+    <input id="pass" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+    <div class="header">
+        <button onclick="changeMonth(-1)">&lt;</button>
+        <h3 id="monthYear"></h3>
+        <button onclick="changeMonth(1)">&gt;</button>
+    </div>
+
+    <div class="weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div>
+        <div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+    </div>
+
+    <div class="days" id="days"></div>
+
+    <h4 id="eventTitle"></h4>
+    <input id="eventInput" placeholder="Enter event">
+    <button class="add" onclick="addEvent()">Add Event</button>
+
+    <ul id="eventList"></ul>
+
+    <h4>Today's Events</h4>
+    <ul id="todayList"></ul>
+
+    <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<script>
+let date=new Date();
+let selectedDate=null;
+let events=JSON.parse(localStorage.getItem("events")||"{}");
+
+/* ---------- LOGIN ---------- */
+function login(){
+    if(user.value && pass.value){
+        loginBox.style.display="none";
+        app.style.display="block";
+        renderCalendar();
+    }
+}
+function logout(){
+    location.reload();
+}
+
+/* ---------- CALENDAR ---------- */
+function renderCalendar(){
+    const year=date.getFullYear();
+    const month=date.getMonth();
+    monthYear.innerText=date.toLocaleString("default",{month:"long",year:"numeric"});
+    days.innerHTML="";
+    const first=new Date(year,month,1).getDay();
+    const total=new Date(year,month+1,0).getDate();
+
+    for(let i=0;i<first;i++) days.innerHTML+="<div></div>";
+
+    for(let d=1;d<=total;d++){
+        let key=`${year}-${month+1}-${d}`;
+        let div=document.createElement("div");
+        div.className="day";
+        div.innerText=d;
+        if(events[key]) div.classList.add("hasEvent");
+        div.onclick=()=>selectDate(key,div);
+        days.appendChild(div);
+    }
+    renderToday();
+}
+
+function changeMonth(n){
+    date.setMonth(date.getMonth()+n);
+    renderCalendar();
+}
+
+function selectDate(key,div){
+    document.querySelectorAll(".day").forEach(d=>d.classList.remove("active"));
+    div.classList.add("active");
+    selectedDate=key;
+    eventTitle.innerText="Events on "+key;
+    renderEvents();
+}
+
+/* ---------- EVENTS ---------- */
+function addEvent(){
+    if(!selectedDate||!eventInput.value) return;
+    events[selectedDate]=events[selectedDate]||[];
+    events[selectedDate].push({text:eventInput.value,done:false});
+    localStorage.setItem("events",JSON.stringify(events));
+    eventInput.value="";
+    renderCalendar();
+    renderEvents();
+}
+
+function renderEvents(){
+    eventList.innerHTML="";
+    (events[selectedDate]||[]).forEach((e,i)=>{
+        let li=document.createElement("li");
+        li.innerHTML=`${e.text} <small>(${selectedDate})</small>`;
+        eventList.appendChild(li);
+    });
+}
+
+function renderToday(){
+    todayList.innerHTML="";
+    let t=new Date();
+    let key=`${t.getFullYear()}-${t.getMonth()+1}-${t.getDate()}`;
+    (events[key]||[]).forEach((e,i)=>{
+        let li=document.createElement("li");
+        li.innerHTML=`
+        <label class="today-item">
+            <input type="checkbox" ${e.done?"checked":""}
+            onchange="toggleDone('${key}',${i})">
+            <span>${e.text}</span>
+        </label>`;
+        todayList.appendChild(li);
+    });
+}
+
+function toggleDone(k,i){
+    events[k][i].done=!events[k][i].done;
+    localStorage.setItem("events",JSON.stringify(events));
+}
+</script>
+
+</body>
+</html>

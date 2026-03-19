@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Sticky Notes</title>
+<style>
+body{
+    font-family:Arial;
+    background:#2c011f;
+    padding:40px;
+}
+.box{
+    background:rgb(99, 219, 125);
+    padding:20px;
+    border-radius:10px;
+    width:350px;
+    margin:auto;
+}
+.note{
+    background:#ead21d;
+    padding:10px;
+    margin-top:6px;
+    border-radius:6px;
+    display:flex;
+    justify-content:space-between;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h3>📝 Sticky Notes</h3>
+<input id="noteInput" placeholder="Write note">
+<button onclick="addNote()">Add</button>
+<div id="notes"></div>
+</div>
+
+<script>
+function addNote(){
+    let data = JSON.parse(localStorage.getItem("notes")) || [];
+    data.push(noteInput.value);
+    localStorage.setItem("notes",JSON.stringify(data));
+    noteInput.value="";
+    loadNotes();
+}
+
+function loadNotes(){
+    notes.innerHTML="";
+    let data = JSON.parse(localStorage.getItem("notes")) || [];
+    data.forEach((n,i)=>{
+        let d=document.createElement("div");
+        d.className="note";
+
+        let span=document.createElement("span");
+        span.innerText=n;
+
+        let del=document.createElement("button");
+        del.innerText="Delete";
+        del.onclick=()=>{
+            data.splice(i,1);
+            localStorage.setItem("notes",JSON.stringify(data));
+            loadNotes();
+        };
+
+        d.append(span,del);
+        notes.appendChild(d);
+    });
+}
+loadNotes();
+</script>
+
+</body>
+</html>
